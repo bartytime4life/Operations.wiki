@@ -1,55 +1,190 @@
-[Field guide](https://github.com/bartytime4life/Operations/wiki/Home) / Lifecycle · [Recovery drill](https://github.com/bartytime4life/Operations/wiki/Backups-and-drafts)
+Operations has no entry in the Windows list of installed apps and no uninstall button. You remove it with a few steps. **No records go with it**, because it keeps none of its own. Everything it showed you stays in the other apps.
 
-Removing the dashboard and retiring a business site are separate decisions. Operations has no database of posted orders to remove. Other apps may still need the site, the latest summary, the backup task and the same runtime.
+<p><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bartytime4life/Operations/main/docs/assets/uninstall-paths-dark.png">
+  <img alt="Three ways to remove Operations. If you only opened the sample, close it and delete the folder. If the other apps are staying, stop Operations, delete its shortcut and leave its folder where it is. If everything is going, back up first, stop every app, remove the two Windows tasks and move each app's data out before deleting folders. The steps are written out below." src="https://raw.githubusercontent.com/bartytime4life/Operations/main/docs/assets/uninstall-paths-light.png" width="860">
+</picture></p>
 
-## Choose the smallest change
+| Your situation | Go to |
+| --- | --- |
+| You want to stop for today | [Stop Operations](#stop-operations) |
+| You are changing to another PC | [Move to another computer](#move-to-another-computer) |
+| It should stop showing your site | [Disconnect a site](#disconnect-a-site) |
+| You only opened the sample | [Remove the sample](#remove-the-sample) |
+| Operations is the only suite app on the PC | [Remove Operations on its own](#remove-operations-on-its-own) |
+| Other suite apps are staying | [Retire Operations and keep the suite](#retire-operations-and-keep-the-suite) |
+| Everything is going | [Remove the whole suite](#remove-the-whole-suite) |
+| Operations runs on Linux | [Remove Operations on Linux](#remove-operations-on-linux) |
 
-| Desired outcome | Action | Keep |
-| --- | --- | --- |
-| Stop for today | Save work, end the Operations process | Everything on disk |
-| Disconnect a site | Clear only the Operations path setting and stop watch mode | Publisher settings and the original site |
-| Remove a standalone source copy | Retire its launcher and archive the application folder after checking backup registration | Site, exports, backups and shared dependencies |
-| Move to another PC | Verify a recovery set, restore in isolation and migrate under one writer | Original installation until the new one passes checks |
-| Retire a managed installation | Coordinate with Central and all affected app owners first | A verified recovery path and any services still in use |
+## Stop Operations
 
-## Before removing any installed copy
+Close the window that shows its address, or press Ctrl+C in it.
 
-- [ ] Record the active application folder, site ID, launch command, port, version and backup account. Keep paths private. Check whether Sales or Workflow consumes nightly summaries.
-- [ ] Export the review if required. Save or discard pending drafts with their owners. Confirm Drive changes have finished if used.
-- [ ] Run a [verified backup and trial restore](https://github.com/bartytime4life/Operations/wiki/Backups-and-drafts). Keep at least one usable copy outside the installation being retired.
-- [ ] Check Central's registered or discovered project path. A previously protected project that vanishes can make the next archive fail. On managed installations, plan a supported replacement or retirement with the suite administrator **before** moving the folder.
-
-## Stop or disconnect
-
-1. Close the dashboard after saving work. In the terminal running Operations press **Ctrl+C**. For a managed launch use its normal stop mechanism. Closing a tab alone may leave the server and `--watch` running. If a custom service or scheduled job launches this instance, stop that specific job.
-2. Check the expected port. On Windows, `Get-NetTCPConnection -State Listen -LocalPort 4350 -ErrorAction SilentlyContinue` shows any remaining listener. Identify its owner before acting. Do not end every Node process.
-3. Remove `--root` and `--watch` from the Operations launch command if configured. Move `operations-root.txt` to a private archive outside the checkout. Clear the Operations variable only if it belongs to the installation being disconnected. Confirm Central can still locate the shared root through its other configured sources.
+After an automatic update, Operations can be running without a window. If [http://127.0.0.1:4350/](http://127.0.0.1:4350/) still opens, find it in PowerShell:
 
 ```powershell
-# Current PowerShell process
-Remove-Item Env:OPERATIONS_DATA_ROOT -ErrorAction SilentlyContinue
-# Only if you previously set this Windows user variable for this installation
-[Environment]::SetEnvironmentVariable('OPERATIONS_DATA_ROOT', $null, 'User')
+Get-NetTCPConnection -LocalPort 4350 -State Listen |
+  ForEach-Object { Get-CimInstance Win32_Process -Filter "ProcessId=$($_.OwningProcess)" } |
+  Select-Object ProcessId, CommandLine
 ```
 
-On Linux, `unset OPERATIONS_DATA_ROOT` clears the current shell. Remove the corresponding entry from the launcher's configuration if you added it. Reopen terminals after any persistent change. An unconfigured source launch can show sample data. That does not prove the old site was deleted.
+Check that the command line mentions `server.mjs`. Then stop that one process, using its number:
 
-## Remove a standalone installation
+```powershell
+Stop-Process -Id 12345
+```
 
-For an unregistered ZIP or clone, move the stopped app folder into a private holding location outside Central discovery. Include local changes and ignored settings. Remove only shortcuts that point to that copy. After verifying other apps and backups, the owner can delete that archived copy when retention permits. The two offline demo HTML files can be removed independently.
+## Move to another computer
 
-A normal Windows launch may already have enrolled Central, even for a source checkout. If Central lists Operations, follow the managed path below. Do not remove Node, Python, the backup helper or a shared schedule just because Operations was removed.
+Operations has nothing of its own to move. Its data belongs to the other apps, so the move is about them.
 
-## Retire a managed installation
+1. On the old PC, finish open work and [make a backup that you have tested](https://github.com/bartytime4life/Operations/wiki/Backups-and-drafts#practice-a-restore).
+2. [Install the same apps](https://github.com/bartytime4life/Operations/wiki/Install-and-launch) on the new PC.
+3. Stop every app on the old PC. From here on, nobody enters anything there.
+4. Restore the shared folder and each app's data on the new PC, following [each app's own steps](https://github.com/bartytime4life/Operations/wiki/Backups-and-drafts#restore-for-real). The [migration guide](https://github.com/bartytime4life/Operations/blob/main/docs/alignment/data-root.md#moving-an-existing-installation-into-a-data-root) covers the shared folder.
+5. [Point every app at the folder](https://github.com/bartytime4life/Operations/wiki/Connect-the-suite#2-point-each-app-at-it), Operations included. The settings of the old PC do not come along.
+6. Compare **Checks & feeds** on both PCs. The number of records for each app should match.
+7. Make a backup on the new PC and look for **Local backup verified**.
+8. Retire the old PC. Keep its data until the new one has proved itself.
 
-The suite supports reinstalling and updating. This repository does not supply a per-app uninstall command. Removing a managed folder alone can break updates and backups.
+Never let both run as the live system. If something does not add up, stop the apps on the new PC before you go back to the old one. Two databases cannot be merged by copying files, so anything entered in between has to be entered again by hand.
 
-- **Keeping the rest of the suite** · Stop launching Operations, remove only its shortcut if desired, and leave its registered folder available. Reassign reporting duties if nightly summaries were in use. For a replacement path, confirm registration and a successful new backup before retiring the old installation. Do not edit the previous backup inventory to hide missing sources.
-- **Retiring the entire host** · After a successful transfer, close all writers. Have the Windows owner review **Business Suite Updates**, **Central Storage Backup**, Demand Desk startup entries and custom services. Disable only entries exclusively owned by the retired deployment. Verify nothing else depends on them before removing tasks, shortcuts and installation folders. Preserve the task settings for rollback.
-- **Data disposal** · Apply the business retention policy separately to databases, attachments, reports, browser site data, archives and cloud copies. Deleting synced drafts can affect other PCs. Clearing browser storage can destroy unsynced work.
+## Disconnect a site
 
-## Move and validate
+This makes Operations forget your site. The site itself and the other apps stay as they are.
 
-Install the same compatible suite on the new computer. Restore to a new local path, map the owning apps' data locations, confirm business IDs and reconnect any approved cloud accounts. Keep only one set of live writers. Check the four feeds, compare known historical revisions, run a new Central backup and rehearse recovery. If validation fails, stop the new writers and reconcile any new work before switching back. Never merge SQLite files by copying them over each other.
+1. [Stop Operations](#stop-operations).
+2. Undo the way you connected it. Delete `operations-root.txt` beside `server.mjs`, or take `--root` out of the command that starts it. If you set `OPERATIONS_DATA_ROOT`, [read this first](#retire-operations-and-keep-the-suite), then delete it under **Edit environment variables for your account**.
+3. If Sales or Workflow uses the daily summary, tell the people who look at it. No new ones will be saved.
 
-[Install again](https://github.com/bartytime4life/Operations/wiki/Install-and-launch) · [Reconnect publishers](https://github.com/bartytime4life/Operations/wiki/Connect-the-suite)
+The next start shows the sample. That does not mean your records are gone.
+
+## Remove the sample
+
+1. Close its window.
+2. Delete the folder you extracted, and the ZIP.
+3. If no other suite app is on the PC, delete `%LOCALAPPDATA%\CentralStorage\Node` if it exists. This is the private Node.js the sample may have downloaded.
+
+Nothing else is left. If you ever used **Launch.cmd** instead of **Demo.cmd**, follow the next section.
+
+## Remove Operations on its own
+
+Use this only when no other suite app is on the PC.
+
+1. [Stop Operations](#stop-operations).
+2. Close the Central Storage Backup window. Then remove its scheduled task:
+
+   ```powershell
+   Unregister-ScheduledTask -TaskName 'Central Storage Backup' -TaskPath '\'
+   ```
+
+   Windows asks you to confirm. You can also delete it in **Task Scheduler**.
+3. Delete the Operations folder.
+4. Delete the `Business-Central-storage-Backup` folder beside it.
+5. Delete the private runtimes, if they exist:
+   - `%LOCALAPPDATA%\CentralStorage`
+   - `%LOCALAPPDATA%\Business Central Storage Backup`
+6. [Clean up settings](#clean-up-settings).
+7. [Decide about what is left](#decide-about-what-is-left).
+
+Do not run **Launch.cmd** or **Install.cmd** again after step 2. Either one sets the backup up again.
+
+## Retire Operations and keep the suite
+
+> **Important**
+>
+> Leave the Operations folder where it is. Central Storage Backup treats a missing app as lost data. If the folder disappears, the next backup fails for **all** apps, and automatic updates wait for a successful backup.
+
+1. [Stop Operations](#stop-operations).
+2. Delete the **Operations** shortcut from **Start > Business Suite**. Running the suite installer again puts it back.
+3. If another app has a link to Operations, clear it. See [links from other apps](#clean-up-settings).
+
+That is all. The unused folder holds only the program. The updater keeps it current, which is harmless.
+
+Leave `OPERATIONS_DATA_ROOT` in place unless you know another app's `_DATA_ROOT` variable names the same folder. Central Storage Backup uses these variables to find the shared folder, so removing the only one takes that folder out of your backups.
+
+<details>
+<summary><b>If you must delete the folder as well</b></summary>
+
+This switches off the suite's check that Operations has not gone missing, so do it deliberately.
+
+1. In Central Storage Backup, choose **Back up now** and wait for **Local backup verified**.
+2. [Stop Operations](#stop-operations) and delete its folder.
+3. Run this in PowerShell. It sets the old backup status aside and takes Operations off the list of expected apps. It keeps a copy of both files and leaves your archives alone.
+
+   ```powershell
+   # Tell the backup app that removing Operations was deliberate.
+   $store = "$env:USERPROFILE\Central Storage Backups"
+   $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+   if (Test-Path "$store\status.json") { Rename-Item "$store\status.json" "status-$stamp.json" }
+   $apps = "$store\apps.json"
+   if (Test-Path $apps) {
+       Copy-Item $apps "$store\apps-$stamp.json"
+       $list = Get-Content $apps -Raw -Encoding UTF8 | ConvertFrom-Json
+       $list.PSObject.Properties.Remove('Operations')
+       $list | ConvertTo-Json | Set-Content $apps -Encoding UTF8
+   }
+   ```
+
+4. Choose **Back up now** again. Look for **Local backup verified**. Under **Databases in last verified set**, check that the apps you still use are there.
+
+From then on, the update status lists Operations as `deferred`, because its folder is gone. The other apps keep updating. Running the suite installer again reinstalls Operations.
+</details>
+
+## Remove the whole suite
+
+> **Warning**
+>
+> Some suite apps keep business data **inside their program folder**. Do not delete `%LOCALAPPDATA%\Programs\Business Suite` until you have found and saved the data for every app. You may be required to keep records such as invoices for a number of years.
+
+1. Make a full backup in Central Storage Backup, [check that it opens](https://github.com/bartytime4life/Operations/wiki/Backups-and-drafts#practice-a-restore) and copy it to another disk.
+2. Export what you need from each app. Follow the removal guides for [Sales](https://github.com/bartytime4life/Sales/blob/main/docs/uninstall.md), [Demand Desk](https://github.com/bartytime4life/production-demand-desk/blob/main/docs/uninstall.md) and [Purchasing](https://github.com/bartytime4life/purchasing-manager/blob/main/docs/guide/Uninstall.md), and look for data in the Shipping & Receiving and Ledger folders. Ledger as a Windows service has [its own steps](https://github.com/bartytime4life/Accounting/blob/main/docs/server-windows.md#remove-ledger).
+3. Run `uninstall.cmd` in the Demand Desk folder. It stops the desk and removes its tray icon and background monitor. Then stop every other app.
+4. Remove both scheduled tasks. Check the list first, then confirm each removal. Do not start an app afterwards, because that sets the daily backup up again.
+
+   ```powershell
+   $tasks = Get-ScheduledTask -TaskPath '\' |
+     Where-Object TaskName -Match '^(Central Storage Backup|Business Suite Updates)'
+   $tasks
+   $tasks | Unregister-ScheduledTask
+   ```
+
+5. Delete the **Business Suite** folder from the Start menu.
+6. Delete the program folders, now that their data is saved. New installs are in `%LOCALAPPDATA%\Programs\Business Suite`. Older ones may be elsewhere.
+7. Delete `%LOCALAPPDATA%\CentralStorage`, `%LOCALAPPDATA%\Business Central Storage Backup` and `%LOCALAPPDATA%\ProductionDemandDesk`.
+8. [Clean up settings](#clean-up-settings), then [decide about what is left](#decide-about-what-is-left).
+
+These steps follow the installer's code. The effect on backups was tested with the real backup app. The full removal has not been run from start to finish on a Windows PC, so take the backup in step 1 seriously.
+
+## Remove Operations on Linux
+
+1. Stop it with Ctrl+C. If you made a systemd service:
+
+   ```sh
+   sudo systemctl disable --now operations
+   sudo rm /etc/systemd/system/operations.service
+   sudo systemctl daemon-reload
+   ```
+
+2. Delete the program folder, such as `/opt/operations`.
+3. [Clean up settings](#clean-up-settings), then [decide about what is left](#decide-about-what-is-left).
+
+## Clean up settings
+
+- **Windows settings.** Search Start for **Edit environment variables for your account** and delete the variables that start with `OPERATIONS_`. Leave those of other apps alone. If other suite apps are staying, read the note about [`OPERATIONS_DATA_ROOT`](#retire-operations-and-keep-the-suite) first.
+- **Links from other apps.** Clear `SALES_OPERATIONS_URL`, `WORKFLOW_OPERATIONS_URL` and `PURCHASING_OPERATIONS_URL` where you set them, then restart those apps.
+- **Browser.** Clear the site data for `127.0.0.1:4350`. It can hold your last view and filters.
+- **Google Drive.** If you connected draft sync, the same filters are also in **Business Suite Drafts** in that Drive. The other apps keep their drafts there too, so leave the folder while any of them is in use.
+
+## Decide about what is left
+
+| Folder | Holds | Before you delete it |
+| --- | --- | --- |
+| Your shared site folder, such as `C:\SiteData` | Records of the **other apps**, not of Operations | Keep it while any suite app remains |
+| `reconcile` inside that folder | The daily summaries Operations saved | Sales and Workflow read the latest one. Without new ones, they show an old result. You can delete these once nothing uses them |
+| `%USERPROFILE%\Central Storage Backups` | Backup archives of every suite app, and drafts | Keep it if any suite app remains, or as long as you must keep business records |
+| CSV and JSON files you exported | Business details from the review | Check your Downloads folder |
+
+**If you come back,** install Operations again and [name the same shared folder](https://github.com/bartytime4life/Operations/wiki/Connect-the-suite#3-tell-operations). It works out everything from the files, so the review is complete from the first start.
+
+**Next:** [install it again](https://github.com/bartytime4life/Operations/wiki/Install-and-launch) or [ask a question](https://github.com/bartytime4life/Operations/wiki#ask-a-question).

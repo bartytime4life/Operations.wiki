@@ -1,46 +1,132 @@
-[Field guide](https://github.com/bartytime4life/Operations/wiki/Home) / Data reference · [Detailed check coverage](https://github.com/bartytime4life/Operations/blob/main/docs/operating-guide.md)
+What each number counts, how it is worked out, and what you can save or send.
 
-## Read the four totals
+[The four tiles](#the-four-tiles) · [How the numbers are worked out](#how-the-numbers-are-worked-out) · [Count everything once](#count-everything-once) · [What you can save](#what-you-can-save) · [The CSV file](#the-csv-file) · [The daily summary](#the-daily-summary) · [Use a report in a script](#use-a-report-in-a-script)
 
-| Overview metric | What counts | Interpretation |
-| --- | --- | --- |
-| Open requirements | Open material requirement IDs | Demand Desk already nets the requirement. Adding forecasts or sales again double counts demand |
-| Active orders | Distinct purchase orders with active lines | Several lines from one PO count once |
-| Dock arrivals | Recorded purchase arrivals without a published posted receipt link | A manual match may exist outside the shared files |
-| Open bill balance | Current published vendor bills less paid and credited amounts | Draft and void bills are excluded. Disputes remain. Missing or impossible amounts can suppress the total |
+## The four tiles
 
-A dash means unavailable evidence. A measured zero applies only within the published scope. The balance excludes unpublished bills and cannot establish the full accounts payable control total.
+<p><img src="https://raw.githubusercontent.com/bartytime4life/Operations/main/docs/assets/screen-overview.png" alt="Shift overview. Four tiles show 5 open requirements, 3 active orders with 2 past due, 1 dock arrival and an open bill balance of $4,278. The review queue and inbound progress are below them." width="860"></p>
 
-## Avoid double counting
+Select a tile to see the records behind it.
 
-![30 sold, 6 confirmed by Desk, 4 shipped awaiting Desk, 2 packed and 18 remaining](https://raw.githubusercontent.com/wiki/bartytime4life/Operations/images/dispatch.svg)
+| Tile | Counts | In the sample | Watch out for |
+| --- | --- | ---: | --- |
+| **Open requirements** | Material needs still open in Demand Desk, after its stock and incoming orders | 5 | Stock is already taken off. Do not take it off again |
+| **Active orders** | Purchase orders that are issued, on the way or partly received. An order with several lines counts once | 3 | "Past due" also counts orders, not lines |
+| **Dock arrivals** | Vendor deliveries with no shared link to a posted receipt | 1 | Someone may have matched it inside Shipping, which Operations cannot see |
+| **Open bill balance** | Shared vendor bills, less payments and credits | $4,278.00 | It is not everything you owe. Ledger shares only the bills for shared orders |
 
-**Dispatch** · In the sample, subtract six confirmed, four additional departures and two packed from thirty. Never subtract six again from the ten shipped. A conflicting pack or incomplete return link can suppress the estimate.
+A dash means that the evidence is missing or does not add up. It never means zero.
 
-**Payments** · A $1,000 bill showing $900 paid and $100 credited has zero left due. A gross $1,000 payment can remain in the history after a refund. The current bill already accounts for it. A payment split across bills has allocations, not a new full payment per order line.
+## How the numbers are worked out
 
-**Price checks** · R07 flags a price difference above both 1% and $5 per unit. Quantity or order conflicts can trigger the same check independently. See [the rule table](https://github.com/bartytime4life/Operations/blob/main/docs/operating-guide.md) for unavailable inputs, including payment approval identity and customer invoices.
+**Open requirements** come from Demand Desk with stock and incoming orders already taken off. Operations never adds forecasts to sales, because the same goods could be in both.
 
-## Choose the right output
+**Docked, posted and received** are three different counts. Docked is what Shipping recorded, damaged units included. Posted is the sum of linked receipts that have not been reversed. The order's own received total can be higher, because it can include older receipts that were never shared line by line. The progress bars on **Overview** use the order's own total.
 
-| Output | Scope | Destination |
-| --- | --- | --- |
-| Overview → CSV | Current queue filters. From other views, export covers the full queue | Browser downloads |
-| Export review → JSON | All findings, checks, coverage and digest without document histories | Browser downloads |
-| `--report` | Detailed snapshot including record history, orders, sales, returns and dispatch | Standard output |
-| `--watch` | Summary without document histories or line collections | Site's `reconcile` folder |
+**Billed** adds up the units on active bills for that order line. Drafts and voided bills do not count.
+
+**Open bill balance** takes each shared bill once, less what was paid and what was credited. Disputed bills count. If any bill has a missing or impossible amount, the tile shows a dash rather than a wrong total.
+
+**Remaining to ship** starts from the units sold and takes off the ones Demand Desk has counted as fulfilled, the departures Desk has yet to count, and the packed units. A dash means the evidence is missing or two records conflict, such as a pack that no longer matches its sale.
+
+**A price is flagged** when a bill's unit price differs from the order by more than 1% **and** more than $5.00. Both have to be true. [All the limits](https://github.com/bartytime4life/Operations/wiki/The-23-checks#limits-in-numbers)
+
+## Count everything once
+
+The same goods and the same money often show up in two apps. These are the easy mistakes.
+
+<p><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bartytime4life/Operations/main/docs/assets/outbound-balance-dark.png">
+  <img alt="30 bikes sold on DS-2002. 6 shipped and counted by Demand Desk, 4 shipped that Desk has yet to count, 2 packed and 18 still to pack. Subtracting everything both apps report would give 12." src="https://raw.githubusercontent.com/bartytime4life/Operations/main/docs/assets/outbound-balance-light.png" width="860">
+</picture></p>
+
+- **Shipments.** Shipping says 10 bikes left, and Demand Desk says 6 are delivered. They are the same bikes. Take 10 off the sale, not 16.
+- **Refunds.** Ledger lowers a bill's paid amount when a payment is refunded, and keeps the original payment on record. After a $100 refund on a $1,000 payment, the bill shows $900 paid and $100 credited, and nothing is due. Do not take the payments off a second time.
+- **One payment for several bills.** It appears once for each bill, with the amount that applied to it. That amount belongs to the whole bill, even when the bill has several order lines.
+- **Voided payments.** They stay in the history and count as nothing. [See one](https://github.com/bartytime4life/Operations/wiki/Data-gallery#a-payment-that-was-voided-and-replaced)
+- **No payment record.** Older sites can show a paid amount without one. The bill's own amount is the one that counts.
+
+## What you can save
+
+| Output | Holds | Goes to | Good for |
+| --- | --- | --- | --- |
+| **Export review → CSV** | The queue, one row for each item | Your Downloads folder | A spreadsheet or a handover |
+| **Export review → JSON** | Every item, check and feed status | Your Downloads folder | A record of what was found that day |
+| **Daily summary**<br>`--watch` | The same as the JSON export | `reconcile` in the shared folder | Sales and Workflow |
+| **Full report**<br>`--report` | All of that, plus orders, sales, shipments, returns and the history of every record | The terminal, or a file you name | Your IT person |
+
+Only the full report holds orders and record history. For the sample it is 69 KB, and the JSON export is 11 KB.
+
+> **Caution**
+>
+> All four hold business details. Keep them on this PC or in a private place, and never attach one to a public issue.
+
+## The CSV file
+
+From **Overview**, the file follows your search and filters. From any other screen it holds the whole queue. It opens in Excel and other spreadsheets, and text that a spreadsheet could run as a formula is made harmless.
+
+| Column | Holds |
+| --- | --- |
+| **Mode** | `Site` for your own records, `Sample` for the demo |
+| **Site** | The site ID |
+| **As of** | The date of the review, in the site's time zone |
+| **Control status** | Whether one person both requests and approves purchases, as far as the records show |
+| **Check** | The code, such as `R07`. [The 23 checks](https://github.com/bartytime4life/Operations/wiki/The-23-checks) |
+| **Priority** | `high` or `medium` |
+| **Role** | Who usually settles it, such as `payables_clerk` |
+| **Issue** | The title of the item |
+| **Detail** | The figures that disagree |
+| **Action** | What to check next |
+| **Records** | Every record number involved, such as `PO-4002 / VI-7002` |
+| **Finding key** | An ID made from the site, the check, the records and the wording. An item that counts days gets a new one each day |
+| **Evidence SHA-256** | The fingerprint of everything the review read. Two files with the same one came from the same records on the same date |
+
+## The daily summary
+
+With `--watch`, Operations saves a summary to the site's `reconcile` folder once a day while it is running. Sales shows how many items are open, and Workflow turns the items into tasks. [Turn it on](https://github.com/bartytime4life/Operations/wiki/Connect-the-suite#save-a-daily-summary) when you use either one.
+
+- **When.** After 2 AM in the site's time zone. If the PC was off then, it saves one when Operations next starts. Days that were missed altogether stay missed.
+- **Name.** `operations-<date>-<fingerprint>.json`. It never replaces a file. A restart, or saving one by hand, adds a second file on the same day only if something changed.
+- **Contents.** The items, the checks and the feed states. It leaves out orders, sales, shipments, returns and record history.
+- **Safety.** It refuses to save sample data, or to save into a folder whose site ID has changed.
+- **If saving fails,** it says why in its window and tries again every minute. The disk must support hard links, as NTFS and the usual Linux disks do.
+
+## Use a report in a script
+
+`--report` prints the full report as JSON and stops. Add `--demo` to try it on the sample.
 
 ```sh
-node server.mjs --demo --report
-node server.mjs --root /srv/site-data --report
-node server.mjs --root /srv/site-data --watch
-node server.mjs --root /srv/site-data --watch --report
+node server.mjs --root /srv/site-data --report > review.json
 ```
 
-The last command immediately saves a summary and prints the full report, then exits. Use the third command for an ongoing server. Replace the example path with the actual absolute path. Do not paste detailed output into public issues.
+The [exit code](https://github.com/bartytime4life/Operations/wiki/Settings#exit-codes) says whether the report was made and whether an app's files were rejected. An app that shares nothing at all still gives `0`, so read `feeds` too.
 
-**When it runs** · Watch checks immediately at startup and then once a minute. It saves when the site clock is at or after 02:00 and this process has not already saved for that date. It retries failed saves. It cannot backfill a missed date while stopped. A restart with changed evidence can create another file on the same date.
+| Key | Holds |
+| --- | --- |
+| `today`, `site`, `demo` | The date and site of the review, and whether it is the sample |
+| `soleOperator` | The **Control status** from the CSV |
+| `feeds` | For each app, its `state`, the number of files and records, and the time of the latest one |
+| `metrics` | The record numbers behind the first three tiles, and the balance in cents |
+| `findings` | The review queue |
+| `checks` | All 23 checks, with what each one could see |
+| `digest` | The evidence fingerprint |
+| `orders`, `dispatch`, `sales`, `returns`, `records` | The details. In the full report only |
+| `schema` | The format, `operations.report/1`. Sales and Workflow rely on it |
 
-**File identity** · `operations-<date>-<digest>.json` uses a fingerprint of the site, day, feeds and events. An existing identical target is left intact. The filesystem must support hard links. Watch rejects demo data and a changed site ID. Summaries can feed Sales and Workflow. A digest does not establish that a transaction was authorized.
+This prints one line for each app, in the Operations folder on Windows:
 
-**Exit status** · Report mode exits with 2 if any feed is rejected. A missing feed alone can still produce exit 0. For readiness, inspect all four `feeds.*.state` values and compare record counts and freshness. A configuration failure exits with 1. [Troubleshoot a feed](https://github.com/bartytime4life/Operations/wiki/Troubleshooting).
+```powershell
+$review = node server.mjs --root 'C:\SiteData' --report | ConvertFrom-Json
+$review.feeds.PSObject.Properties | ForEach-Object {
+    [pscustomobject]@{
+        App     = $_.Name
+        State   = $_.Value.state
+        Records = $_.Value.records
+        Latest  = $_.Value.latestAt
+    }
+}
+```
+
+A feed that reads `verified` can still be days old, so look at `Latest` too.
+
+**Next:** [work through the queue](https://github.com/bartytime4life/Operations/wiki/Review-a-shift) or [see the data in charts](https://github.com/bartytime4life/Operations/wiki/Data-gallery).

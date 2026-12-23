@@ -1,39 +1,53 @@
-[Field guide](https://github.com/bartytime4life/Operations/wiki/Home) / Engineering · [Verification record](https://github.com/bartytime4life/Operations/blob/main/docs/verification.md)
+Operations is new. The first version was built in December 2026, after the four apps it reads had agreed on one file format. This page shows what was added, in what order, and what is still missing.
 
-This review covers the 35 commits from [initialization](https://github.com/bartytime4life/Operations/commit/3b4ba15) through [the site settings merge](https://github.com/bartytime4life/Operations/commit/76c2ddf), December 22–23, 2026. It describes changes in the repository. Test fixtures establish sample behavior, not the condition of any customer installation.
+<p><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bartytime4life/Operations/main/docs/assets/tests-over-time-dark.png">
+  <img alt="Automated tests passing after each change. First version 49, cancelled shipments 55, returns 65, Sales order trace 72, vendor returns and pickup 80, payments 83, voids and corrections 90, per-site drafts 92, field guide 93, guides and in-app help 104." src="https://raw.githubusercontent.com/bartytime4life/Operations/main/docs/assets/tests-over-time-light.png" width="860">
+</picture></p>
 
-## How the review developed
+## What was added
 
-| Milestone | Decision and consequence | Evidence |
+| Date | Change | Tests |
 | --- | --- | --- |
-| First four publishers | Use file snapshots to trace orders and shipments locally. Keep approvals and writes in the owning apps | [Initial implementation](https://github.com/bartytime4life/Operations/commit/599700c) |
-| Browser coverage | Test desktop, tablet and touch layouts. Keep cancelled departures visible to the billing reviewer | [Five sizes](https://github.com/bartytime4life/Operations/commit/703fe63) · [Cancellation replay](https://github.com/bartytime4life/Operations/commit/8e84d2a) |
-| Returns | Follow customer and vendor movements. A cancelled return can leave a credit that still requires review | [PR 1](https://github.com/bartytime4life/Operations/pull/1) |
-| Sales trace | Retain the Sales order identity through Desk, related needs, purchases, shipment and published billing evidence | [PR 2](https://github.com/bartytime4life/Operations/pull/2) |
-| Pickup decisions | A sale changed after packing can make a remaining quantity misleading. Withhold an unsupported answer and surface the conflict | [PR 3](https://github.com/bartytime4life/Operations/pull/3) |
-| Payment evidence | Link payments to bills and disclose that approval identity cannot be established from the published evidence | [PR 4](https://github.com/bartytime4life/Operations/pull/4) |
-| Corrections | Keep voids searchable separately from current balances. Flag inconsistent bill and payment snapshots | [PR 5](https://github.com/bartytime4life/Operations/pull/5) |
-| Windows lifecycle | Install or reuse Central, provision runtimes and coordinate safe restarts across the suite | [Backup setup](https://github.com/bartytime4life/Operations/commit/325afb3) · [Restart](https://github.com/bartytime4life/Operations/commit/de66698) |
-| Draft continuity | Add local persistence, optional Drive recovery, online verification, retry notices and per-computer histories | [Local drafts](https://github.com/bartytime4life/Operations/commit/4fb421a) · [Verification](https://github.com/bartytime4life/Operations/commit/bf016fe) · [History](https://github.com/bartytime4life/Operations/commit/29af805) |
-| Multiple sites | Use the report's actual site identifier to separate drafts. Add a local path option independent of other applications | [PR 6](https://github.com/bartytime4life/Operations/pull/6) · [Companion backup change](https://github.com/bartytime4life/Business-Central-storage-Backup/pull/1) |
+| December 22, 2026 | **First version.** Reads four apps' files, checks them, follows an order and lists what disagrees | 49 |
+| | **Cancelled shipments.** Asks for a billing review when a shipment is cancelled after it left | 55 |
+| | **Returns.** Follows goods from customers and back to vendors. [#1](https://github.com/bartytime4life/Operations/pull/1) | 65 |
+| | **Sales orders.** Search a customer's order number and see everything behind it. [#2](https://github.com/bartytime4life/Operations/pull/2) | 72 |
+| | **Vendor returns and pickup.** Flags a packed order that no longer matches its sale. [#3](https://github.com/bartytime4life/Operations/pull/3) | 80 |
+| | **Payments.** Compares each payment with its bill, and stops counting a check as done when the evidence is missing. [#4](https://github.com/bartytime4life/Operations/pull/4) | 83 |
+| | **Voids and corrections.** Keeps voided bills and payments findable. [#5](https://github.com/bartytime4life/Operations/pull/5) | 90 |
+| December 22 and 23, 2026 | **Windows setup.** Daily backups, automatic Node.js and Python, safe restarts after an update, and views that come back afterwards | |
+| December 23, 2026 | **One setting per installation.** `operations-root.txt` names the site, and saved views stay with their site. [#6](https://github.com/bartytime4life/Operations/pull/6) | 92 |
+| | **Field guide.** Setup, recovery and pilot guides, a two-page brief, the first wiki, and the state of the feeds inside the help panel. [#7](https://github.com/bartytime4life/Operations/pull/7) | 93 |
+| | **Guides and in-app help.** One set of guides with charts, a help page that works offline, the demo launcher, and a wiki that follows the repository | 104 |
 
-## What a refresh does
+The four apps had agreed on a [shared file format](https://github.com/bartytime4life/Operations/blob/main/docs/alignment/README.md) before the first version. Release 0.2.3 of that format added the links that returns need.
 
-1. [Server](https://github.com/bartytime4life/Operations/blob/main/server.mjs) selects the local root or explicit demo. A running process refuses a different site ID until restart.
-2. [Reader](https://github.com/bartytime4life/Operations/blob/main/src/reader.mjs) checks the site, source manifests, batch sizes and SHA-256 hashes, then validates published revisions. An invalid publisher loses coverage without making the other feeds unusable.
-3. [Report builder](https://github.com/bartytime4life/Operations/blob/main/src/report.mjs) uses the current records and history to assemble the review. It groups sales, derives purchase lines, counts open needs, computes balances and carries check coverage alongside the findings.
-4. [Dashboard](https://github.com/bartytime4life/Operations/blob/main/public/app.js) renders the local report. [Watch mode](https://github.com/bartytime4life/Operations/blob/main/src/watch.mjs) can save a smaller summary. The report endpoint can contain operational history. Keep it local.
+## How it was checked
 
-## Lessons worth preserving
+Each step was run against the real apps, with fictional records in a temporary site, and not only with prepared files. [Tests against the real apps](https://github.com/bartytime4life/Operations/wiki/Tests-against-the-real-apps) names the exact versions and what each run showed.
 
-**Data arriving out of order matters.** In one payment exercise, a bill revision became visible before the payment change. The intermediate read raised a temporary reminder. The later Ledger build published the pair together. Both builds agreed at the completed checkpoints. See [payment verification](https://github.com/bartytime4life/Operations/blob/main/docs/verification.md).
+## What the tests taught
 
-**A cancellation is a new fact.** Deleting the original from the review would hide why an invoice might still exist. That is why dispatch history and payment corrections remain navigable.
+**Records can arrive out of order.** In one run, the new version of a bill was readable a moment before its payment, and Operations raised a reminder that went away by itself. Ledger now shares the two together ([#50](https://github.com/bartytime4life/Accounting/pull/50)).
 
-**Availability is part of the answer.** An unavailable payment approver, customer invoice or comparison field cannot be treated as a successful check. See the [rule matrix](https://github.com/bartytime4life/Operations/blob/main/docs/operating-guide.md).
+**A pack can outlive its sale.** An order was packed, then the sale was changed. Operations now flags such a pack, and Shipping & Receiving makes it wait ([#7](https://github.com/bartytime4life/bartytime4life-Shipping---Receiving/pull/7)).
 
-## Maintain the evidence
+**A cancellation is a new fact.** Taking the original away would hide why an invoice might still exist. That is why cancelled shipments, voided bills and voided payments stay searchable.
 
-Run `npm test` for the synthetic reader, UI and HTTP tests. With Chrome installed, run `npm ci --ignore-scripts` and `npm run guide` to rebuild both previews, run five layouts and refresh the fictional figures, screenshots and PDF. Review changes at phone and desktop widths. Use `npm run wiki` to check the guide and stage wiki pages locally.
+**"Cannot tell" is an answer.** A check without its evidence must never look like a pass, so it says **Unavailable** and names what is missing.
 
-Keep the [proposed alignment 0.2.3 contract](https://github.com/bartytime4life/Operations/blob/main/docs/alignment/README.md) synchronized with its owners. Replay producer changes against non-sensitive fixtures. If `src` or `docs/alignment` changes, update the copy in [Workflow](https://github.com/bartytime4life/Workflow) and run its tests. Never commit real outboxes, screenshots of live records or exports.
+## What is still missing
+
+Four checks wait for data that no app shares yet:
+
+| Check | It needs |
+| --- | --- |
+| **R12** Unpaid bills against the books | Ledger's payables balance and its other unpaid bills |
+| **R13** Stock value against the books | Inventory balances from Ledger with matching dates |
+| **R14** Requester approved payment | Who approved each payment |
+| **R17** Shipped but not invoiced | Customer invoices, which stay private to Ledger |
+
+Other known limits: US dollars only, one computer, and no import from systems outside the suite. None of these has a promised date.
+
+**Next:** [tests against the real apps](https://github.com/bartytime4life/Operations/wiki/Tests-against-the-real-apps) or [development](https://github.com/bartytime4life/Operations/wiki/Development).

@@ -1,54 +1,89 @@
-[Field guide](https://github.com/bartytime4life/Operations/wiki/Home) / Evaluation · [Two-page client brief](https://raw.githubusercontent.com/wiki/bartytime4life/Operations/Operations-brief.pdf)
+# Demo and pilot plan
 
-**Audience** — a buyer, receiving lead and accounts payable clerk who spend time asking one another for order details. Use the fictional Smoky Hill Cycles dataset throughout a public demonstration. Close any live review before screen sharing.
+<p align="center"><a href="https://github.com/bartytime4life/Operations/blob/main/docs/Operations-brief.pdf"><img src="https://raw.githubusercontent.com/bartytime4life/Operations/main/docs/assets/crates.png" alt="The dock counted 36. The bill says 42. Three stacks of crates for sample order PO-4002 show 48 wheels ordered, 36 received and 42 billed. The top crate on the billed stack is red: 6 wheels nobody received." width="860"></a></p>
 
-## Before the meeting
+Show Operations to your team in five minutes with made-up records. Then try it on a copy of your own. Neither one changes anything in your apps.
 
-In an extracted source folder with Node.js 24 or later, run the following command. No business accounts or producer applications are required.
+[The two-page brief](#the-two-page-brief) · [Before you start](#before-you-start) · [The five-minute demo](#the-five-minute-demo) · [Questions people ask](#questions-people-ask) · [Try it on your own orders](#try-it-on-your-own-orders) · [Decide](#decide)
 
-```sh
-node server.mjs --demo --open --port 4352
-```
+## The two-page brief
 
-Open [the alternate demo port](http://127.0.0.1:4352/) on that computer if the browser does not open. Verify **Sample data** in the header. For an offline meeting, `npm run preview` builds two self-contained pages under `dist`. Open `Operations-Demo.html` first. The pages contain fictional records and work without a running server.
+<a href="https://github.com/bartytime4life/Operations/blob/main/docs/Operations-brief.pdf"><img src="https://raw.githubusercontent.com/bartytime4life/Operations/main/docs/assets/brief.png" alt="The two pages of the brief. The first follows one bill for 42 wheels when 36 arrived and works out the $984 to question. The second shows the shift overview, what Operations catches, what it takes and what is good to know." width="860"></a>
 
-## Minute 1 · Who needs to act?
+**[Open the brief](https://github.com/bartytime4life/Operations/blob/main/docs/Operations-brief.pdf)** (PDF, two letter pages) to print it or send it ahead of a meeting. It follows one bill, then shows the review, what it needs and where it stops. All of it is sample data.
 
-On **Overview**, point out six findings grouped by priority, then filter by the payables role. Ask who would normally look for the dock paperwork. Open **Bill needs a three-way review**.
+## Before you start
 
-## Minutes 2–3 · What did the vendor bill?
+1. [Start the sample](https://github.com/bartytime4life/Operations/wiki/Install-and-launch#try-the-sample) on any Windows or Linux PC, with **Demo.cmd** or `node server.mjs --demo`. The label at the top right reads **Sample data**.
+2. Does that PC already run Operations with your own records? Give the sample its own address with `node server.mjs --demo --port 4351`, and close every window with real records before you share your screen.
+3. For a room without internet, or a PC where you may not install anything, [make the single-file samples](https://github.com/bartytime4life/Operations/wiki/Product-tour#a-second-sample-a-sale-cut-after-packing) beforehand and bring them along.
 
-| Sample evidence | Calculation | Result |
-| --- | --- | ---: |
-| Order PO-4002 | 48 × $87 | $4,176 |
-| Receipt GR-6002 at the order price | 36 × $87 | $3,132 |
-| Bill VI-7002 | 42 × $98 | $4,116 |
+## The five-minute demo
 
-The bill fits under the full order amount. Compared with the receipt at the order price, the difference is **$984**. Six additional wheels at $87 explain $522. The $11 price change across 42 billed wheels explains the other $462. This difference is a reason to check timing, credits and agreed terms. It is **not** a confirmed loss or a savings claim.
+| Minute | Do this | Then ask |
+| --- | --- | --- |
+| **1. What needs a look?** | Stay on **Overview**. Point at the six items in the review queue, then set the role filter to **Payables clerk**. | Where would you look for these today? |
+| **2. One bill** | Open **Bill needs a three-way review** and read the first lines aloud. 42 billed, 48 ordered and 36 received, at $98.00 against $87.00. | The bill is $60 less than the order. Would we have paid it? |
+| **3. What changed** | Select the linked order line, then **MR-1002**. The need rose from 48 to 60 the day after the order went out. | Who would have told the buyer? |
+| **4. What can leave** | Open **Outbound** and search for **DS-2002**. 30 sold, 10 shipped, 2 packed and 18 remaining. | What would you tell the customer right now? |
+| **5. How sure are we?** | Open **Checks & feeds**. All four apps are verified. Four checks read **Unavailable** and say why. | What would you still check by hand? |
 
-Open the linked order line. Select **MR-1002** to see the planner raise demand from 48 to 60. The revised need does not change the quantity delivered. Ask the buyer to describe the evidence they would require before accepting the new price.
+Stop on that last question. It shows where people are needed, which is a better ending than a perfect screen.
 
-## Minute 4 · What can leave the dock?
+**With a dock team,** open the second sample, `Operations-Pickup-Review.html`, and search **Outbound** for **SH-8003**. The sale was cut after packing, and one packed bike should not go.
 
-![Thirty bikes split across confirmed, awaiting confirmation, packed and remaining quantities](https://raw.githubusercontent.com/wiki/bartytime4life/Operations/images/dispatch.svg)
+**With more time,** follow the [two-minute review](https://github.com/bartytime4life/Operations/wiki/Product-tour#try-it-yourself-a-two-minute-review). It adds returns, a cancelled shipment and a voided payment.
 
-In **Outbound**, search for `DS-2002`. Ask how many bikes still need packing. Then use the second preview, `Operations-Pickup-Review.html`, and find `SH-8003`. The sale changed after packing. Show why the team should investigate before releasing it.
+## Questions people ask
 
-## Minute 5 · Can we trust the answer?
+**Is $984 what we would save?**
+No. It is the amount to question. A later delivery, a credit or an agreed price could explain all of it. Someone still has to ask.
 
-Open **Checks & feeds**. A green feed tells you that the files passed verification. Ask whether the latest shift has actually published. Show the [coverage limits](https://github.com/bartytime4life/Operations/blob/main/docs/operating-guide.md) before discussing rollout. End the server with Ctrl+C.
+**Does it stop the payment?**
+No. It points the bill out. It cannot approve, block or change anything in Ledger.
 
-## A small pilot with a measurable outcome
+**Do we need all the apps?**
+Two can be enough. Purchasing and Ledger together run 9 of the checks. [What each combination gives you](https://github.com/bartytime4life/Operations/wiki/The-Business-Suite#start-with-the-apps-you-have)
 
-Pick one site and agree on a review period. Choose previously resolved orders with permission from their owners. Keep the evidence local. Have the team find the same receipt, bill and latest revision using the current process and then Operations.
+**Who can see it?**
+Only someone at that PC. There is no sign-in and no access from other devices. [Security and privacy](https://github.com/bartytime4life/Operations/wiki/Security-and-privacy)
 
-| Record during the pilot | Measurement |
+**What if the list is empty?**
+Look at **Checks & feeds** first. A short list is good news only if the records were there to check.
+
+More answers are in [questions before you choose](https://github.com/bartytime4life/Operations/wiki/Questions-before-you-choose).
+
+## Try it on your own orders
+
+A small trial answers two questions. Are the facts right, and does the list help? Your apps need to be [sharing their records](https://github.com/bartytime4life/Operations/wiki/Connect-the-suite) already, and you need two or three people who know the orders.
+
+1. **Pick one question.** For example, which bills should we have questioned last month?
+2. **Choose 10 to 20 finished orders** that you know well. Include a few that went wrong, and tell the people who handled them.
+3. **Work on a copy.** Copy `site.json` and the whole `outbox` folder to another local folder and [open that copy](https://github.com/bartytime4life/Operations/wiki/Connect-the-suite#try-it-on-a-copy-first). It holds real business records, so keep it on that PC.
+4. **Look up each order both ways.** Find its delivery, its bill and its latest change in the apps, as you do today. Then find them in Operations. Take turns with which way goes first, so neither has a head start.
+5. **Go through the review queue together.** For each item, agree on whether it is real, who owns it and what happens next.
+6. **Write down what it could not see.** Note the checks that could not run, the feeds that were late and the records with no link.
+
+| Write down | How to count it |
 | --- | --- |
-| Time to find the supporting records | Median minutes per order, same sample both ways |
-| Agreement with source apps | Orders with matching IDs, counts and prices divided by orders checked |
-| Handoff quality | Findings with a named owner and confirmed next action divided by findings reviewed |
-| Missing evidence | Count of unavailable checks, late feeds and unresolved mismatches |
+| **Time to find the records** | Minutes for each order, both ways. Compare the middle values |
+| **Agreement with the apps** | Orders where every number, quantity and price matches, out of the orders checked |
+| **Real items** | Items your team confirms, out of the items reviewed |
+| **Clear next step** | Items with a named owner and a next step, out of the items reviewed |
+| **Blind spots** | Checks that could not run, late or missing feeds, and records with no link |
 
-Record the sample size and any differences in scope. Decide whether to expand with the site owner. A short demonstration cannot establish return on investment.
+Write the counts, not only a percentage. "8 of 10 orders" tells you more than "80%".
 
-**Next** · [Install a local copy](https://github.com/bartytime4life/Operations/wiki/Install-and-launch) · [Connect a site](https://github.com/bartytime4life/Operations/wiki/Connect-the-suite)
+## Decide
+
+| Go ahead when | Wait or stop when |
+| --- | --- |
+| Every order agrees with the apps, or you can explain the difference | A difference is left that nobody can explain |
+| The queue held things your team wanted to know | An app you rely on cannot share its records yet |
+| Someone will look at it every working day | Nobody has time to act on the list |
+
+A trial this small cannot tell you what you would save in a year. It can tell you whether the facts are right and whether your people would use them.
+
+Afterwards, delete the copy. Nothing else was changed. To go live, [connect your site](https://github.com/bartytime4life/Operations/wiki/Connect-the-suite). For help with a trial, contact [Barta AI Solutions](https://bartaaisolutions.com).
+
+**Next:** [install Operations](https://github.com/bartytime4life/Operations/wiki/Install-and-launch) or [take the full tour](https://github.com/bartytime4life/Operations/wiki/Product-tour).

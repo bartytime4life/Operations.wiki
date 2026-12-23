@@ -1,25 +1,68 @@
-![Fictional wheel order with 48 ordered, 36 received and 42 billed](https://raw.githubusercontent.com/wiki/bartytime4life/Operations/images/operations.svg)
+<p align="center"><a href="https://github.com/bartytime4life/Operations/wiki/Product-tour"><img src="https://raw.githubusercontent.com/bartytime4life/Operations/main/docs/assets/hero.png" alt="Operations. See where your orders, deliveries and bills disagree. The review queue is open beside a vendor bill that asks for more than was received. Sample data." width="100%"></a></p>
 
-The bill is **$60 below the order total**, yet the payables clerk has two questions. Where are the other six wheels on the bill? Who agreed to an extra $11 per wheel? Follow the [two-minute review](https://github.com/bartytime4life/Operations/wiki/Review-a-shift) to see what the app can tell you and where a person needs to step in.
+**Operations** reads the records your production, purchasing, shipping and accounting apps share, and lists what disagrees. It runs on one Windows or Linux computer that you control. It never changes a record.
 
-**[Read the client brief](https://raw.githubusercontent.com/wiki/bartytime4life/Operations/Operations-brief.pdf)** · [Download source](https://github.com/bartytime4life/Operations/archive/refs/heads/main.zip) · [Go to the repository](https://github.com/bartytime4life/Operations)
+**[Read the two-page brief](https://github.com/bartytime4life/Operations/blob/main/docs/Operations-brief.pdf)** · [Start with the tour](https://github.com/bartytime4life/Operations/wiki/Product-tour) · [Install it](https://github.com/bartytime4life/Operations/wiki/Install-and-launch) · [Get help](https://github.com/bartytime4life/Operations/wiki/Troubleshooting)
 
-## Choose your starting point
+<table>
+<tr>
+<td width="25%" valign="top"><h3>Deciding</h3>
+<a href="https://github.com/bartytime4life/Operations/wiki/Product-tour">Product tour</a><br>
+<a href="https://github.com/bartytime4life/Operations/wiki/Data-gallery">Data gallery</a><br>
+<a href="https://github.com/bartytime4life/Operations/wiki/Client-demo">Demo and pilot plan</a><br>
+<a href="https://github.com/bartytime4life/Operations/wiki/Questions-before-you-choose">Questions before you choose</a><br>
+<a href="https://github.com/bartytime4life/Operations/wiki/The-Business-Suite">The Business Suite</a><br>
+<a href="https://github.com/bartytime4life/Operations/wiki/Security-and-privacy">Security and privacy</a></td>
+<td width="25%" valign="top"><h3>Setting up</h3>
+<a href="https://github.com/bartytime4life/Operations/wiki/Install-and-launch">Install and launch</a><br>
+<a href="https://github.com/bartytime4life/Operations/wiki/Connect-the-suite">Connect the suite</a><br>
+<a href="https://github.com/bartytime4life/Operations/wiki/Settings">Settings</a><br>
+<a href="https://github.com/bartytime4life/Operations/wiki/Install-and-launch#updates">Updates</a><br>
+<a href="https://github.com/bartytime4life/Operations/wiki/Backups-and-drafts">Backups and drafts</a><br>
+<a href="https://github.com/bartytime4life/Operations/wiki/Move-or-uninstall">Move or uninstall</a></td>
+<td width="25%" valign="top"><h3>Using it</h3>
+<a href="https://github.com/bartytime4life/Operations/wiki/Review-a-shift">Review a shift</a><br>
+<a href="https://github.com/bartytime4life/Operations/wiki/Metrics-and-reports">Metrics and reports</a><br>
+<a href="https://github.com/bartytime4life/Operations/wiki/The-23-checks">The 23 checks</a><br>
+<a href="https://github.com/bartytime4life/Operations/wiki/How-it-works">How it works</a><br>
+<a href="https://github.com/bartytime4life/Operations/wiki/Troubleshooting">Troubleshooting</a><br>
+<a href="https://github.com/bartytime4life/Operations/wiki/Glossary">Glossary</a></td>
+<td width="25%" valign="top"><h3>Behind it</h3>
+<a href="https://github.com/bartytime4life/Operations/wiki/Project-history">Project history</a><br>
+<a href="https://github.com/bartytime4life/Operations/wiki/Tests-against-the-real-apps">Tests against the real apps</a><br>
+<a href="https://github.com/bartytime4life/Operations/wiki/Development">Development</a><br>
+<a href="https://github.com/bartytime4life/Operations/blob/main/docs/alignment/README.md">Shared file contract</a></td>
+</tr>
+</table>
 
-| I want to… | Open |
-| --- | --- |
-| Evaluate the product without sharing data | [Demo and pilot plan](https://github.com/bartytime4life/Operations/wiki/Client-demo) |
-| Install the dashboard, pick a port or update Windows | [Install and launch](https://github.com/bartytime4life/Operations/wiki/Install-and-launch) |
-| Get four publishers working together | [Connect the suite](https://github.com/bartytime4life/Operations/wiki/Connect-the-suite) |
-| Investigate a shortage, bill, return or cancelled shipment | [Review a shift](https://github.com/bartytime4life/Operations/wiki/Review-a-shift) |
-| Read the totals or export evidence | [Metrics and reports](https://github.com/bartytime4life/Operations/wiki/Metrics-and-reports) |
-| Understand draft recovery and test a backup | [Backups and drafts](https://github.com/bartytime4life/Operations/wiki/Backups-and-drafts) |
-| Resolve a missing feed, incomplete setup or rejected batch | [Troubleshooting](https://github.com/bartytime4life/Operations/wiki/Troubleshooting) |
-| Move a site or remove the app | [Move or uninstall](https://github.com/bartytime4life/Operations/wiki/Move-or-uninstall) |
-| Understand how the product evolved | [Project history](https://github.com/bartytime4life/Operations/wiki/Project-history) |
+## Follow one bill through the app
 
-## What stays under your control
+<p align="center"><img src="https://raw.githubusercontent.com/bartytime4life/Operations/main/docs/assets/walkthrough.gif" alt="A bill for 42 wheels is opened from the review queue, followed through its order, delivery and receipt, then the outbound sales and the check results are shown. Sample data." width="860"></p>
 
-Operations reads published files on a trusted computer. It cannot approve an order, receive inventory, post a payment or issue a refund. Only the owning application can do that. Optional summaries, browser downloads, draft storage and Windows backups have separate destinations and controls.
+## What one review comes down to
 
-[Rule coverage](https://github.com/bartytime4life/Operations/blob/main/docs/operating-guide.md) · [Verification history](https://github.com/bartytime4life/Operations/blob/main/docs/verification.md) · [Shared data contract](https://github.com/bartytime4life/Operations/blob/main/docs/alignment/README.md)
+<p><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bartytime4life/Operations/main/docs/assets/review-numbers-dark.png">
+  <img alt="One review of the sample business. 54 files are checked byte for byte. They hold 84 record changes from four apps, which make 65 current records linked by number. 6 of them need a look, each with an owner and a next step." src="https://raw.githubusercontent.com/bartytime4life/Operations/main/docs/assets/review-numbers-light.png" width="860">
+</picture></p>
+
+The numbers come from the fictional bicycle maker built into the app. [More charts, each with its table](https://github.com/bartytime4life/Operations/wiki/Data-gallery)
+
+## Try it in two minutes
+
+1. [Download Operations](https://github.com/bartytime4life/Operations/archive/refs/heads/main.zip). On Windows, right-click the ZIP, choose **Properties**, tick **Unblock** and select **OK**.
+2. Extract it. Double-click **Demo.cmd** on Windows, or run `node server.mjs --demo` on Linux with Node.js 24 or newer.
+3. Open [127.0.0.1:4350](http://127.0.0.1:4350/) and follow the [two-minute review](https://github.com/bartytime4life/Operations/wiki/Product-tour#try-it-yourself-a-two-minute-review).
+
+It needs no account and saves nothing. When you are ready, [install it for real](https://github.com/bartytime4life/Operations/wiki/Install-and-launch).
+
+## Help inside the app
+
+- Select **?** at the top of any screen for a short guide, then **Open full help**. It opens at [127.0.0.1:4350/help](http://127.0.0.1:4350/help) while Operations is running and needs no internet.
+- Run `node server.mjs --help` for the command-line options.
+
+## Ask a question
+
+Open an [issue on GitHub](https://github.com/bartytime4life/Operations/issues). Issues are public, so leave out names, prices and screenshots of your own records. The sample data is a good way to show a problem.
+
+For setup help or a version for your business, contact [Barta AI Solutions](https://bartaaisolutions.com).

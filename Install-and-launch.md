@@ -1,68 +1,211 @@
-[Field guide](https://github.com/bartytime4life/Operations/wiki/Home) / Setup · [Move or uninstall](https://github.com/bartytime4life/Operations/wiki/Move-or-uninstall)
+Pick the row that fits. You can start with the sample today and install for real later.
 
-| Goal | Best starting point | What changes |
+| You want | Best for | Updates |
 | --- | --- | --- |
-| Explore fictional data | Explicit demo from source | Local server only. No startup backup request |
-| Use Operations with existing publishers | Source plus an existing site path | Dashboard reads the selected outboxes |
-| Install the Windows business suite | Central's Windows installer | Apps, shortcuts, dependencies, backup and update tasks |
+| [The sample](#try-the-sample) | Looking around. Nothing to connect | Not needed |
+| [The whole suite on Windows](#install-the-whole-suite-on-windows) | Most businesses | Automatic |
+| [Operations alone on Windows](#install-operations-alone-on-windows) | A PC that already runs the other apps | You replace the folder |
+| [Operations on Linux](#install-operations-on-linux) | A server you already run | You pull the new version |
 
-## 1 · Get the dashboard
+**Also on this page:** [Which file to double-click](#which-file-to-double-click) · [What gets put on the PC](#what-gets-put-on-the-pc) · [Check your setup](#check-your-setup) · [Updates](#updates) · [Backups](#backups) · [Move or remove it](#move-or-remove-it)
 
-Download the [main branch ZIP](https://github.com/bartytime4life/Operations/archive/refs/heads/main.zip) and extract it into a writable local folder, or use Git.
+## Before you start
+
+- Use the **computer that runs the other apps**, and the same Windows account. Operations reads their shared folder from the local disk.
+- Windows needs an x64 or ARM64 PC. Setup finds or downloads everything else and asks for no administrator password.
+- Linux needs Node.js 24 or newer. There are no packages to install.
+- You need a current web browser on that computer. Other devices cannot open the page.
+
+Operations is tested automatically on Windows and Ubuntu. macOS is not tested.
+
+## Try the sample
+
+The sample is a fictional bicycle maker. It saves nothing and does not touch your records.
+
+1. [Download the ZIP](https://github.com/bartytime4life/Operations/archive/refs/heads/main.zip).
+2. **On Windows,** right-click the ZIP and choose **Properties**. Tick **Unblock**, select **OK**, then extract it and double-click **Demo.cmd**.
+   **On Linux,** extract it and run `node server.mjs --demo` in the folder.
+3. Open [http://127.0.0.1:4350/](http://127.0.0.1:4350/) if it does not open by itself.
+4. Close the window or press Ctrl+C to stop.
+
+> **Tip**
+>
+> Unblock the ZIP **before** you extract it. Windows marks downloaded files, and the setup scripts inside will not run while they carry that mark.
+
+If the PC has no Node.js 24, **Demo.cmd** downloads a private copy first. It changes nothing else on the PC.
+
+The sample and the real app both use port 4350, so only one of them can run at a time. To see them side by side, run `node server.mjs --demo --port 4351`.
+
+**To show it to someone without installing anything,** run `npm run preview`. It writes `Operations-Demo.html` and `Operations-Pickup-Review.html` to `dist`. Each is a single file that opens in any browser, needs no internet and always shows sample data.
+
+## Which file to double-click
+
+These are in the Operations folder on Windows.
+
+| File | Does | Asks for a backup |
+| --- | --- | --- |
+| **Demo.cmd** | Starts the sample and opens it in your browser | No |
+| **Launch.cmd** | Starts Operations with your site, or the sample until you connect one, and opens it | Yes. The first time, it sets the backup up |
+| **Install.cmd** | Sets up or repairs the daily backup. It does not start Operations | It sets the schedule |
+
+A window with the address stays open while Operations runs. Closing it stops Operations. After an automatic update, Operations can run without a window. [How to find it then](https://github.com/bartytime4life/Operations/wiki/Move-or-uninstall#stop-operations)
+
+## What gets put on the PC
+
+<p><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bartytime4life/Operations/main/docs/assets/install-map-dark.png">
+  <img alt="What setup puts on your PC in three groups: only for Operations, shared by all the apps, and your business records. The table below lists the same items." src="https://raw.githubusercontent.com/bartytime4life/Operations/main/docs/assets/install-map-light.png" width="860">
+</picture></p>
+
+| Item | Where | When |
+| --- | --- | --- |
+| Operations program | `%LOCALAPPDATA%\Programs\Business Suite\Operations`, or the folder you extracted | Install |
+| Shortcuts | **Start > Business Suite** | Suite installer only |
+| Which site to read | `OPERATIONS_DATA_ROOT`, or `operations-root.txt` in the program folder | When you [connect a site](https://github.com/bartytime4life/Operations/wiki/Connect-the-suite) |
+| Central Storage Backup program | `Central-storage-backup` inside the **Business Suite** folder. Beside a stand-alone Operations it is `Business-Central-storage-Backup` | Suite installer, **Install.cmd** or the first normal start |
+| Task **Central Storage Backup** | Task Scheduler, daily at 9 AM | With the backup program |
+| Backup archives and saved drafts | `%USERPROFILE%\Central Storage Backups` | First backup |
+| Task **Business Suite Updates** and its state | Task Scheduler and `%LOCALAPPDATA%\Programs\Business Suite\Updates` | Suite installer only |
+| Private Node.js | `%LOCALAPPDATA%\CentralStorage\Node` | Only if no suitable Node.js is found |
+| Private Python | `%LOCALAPPDATA%\Business Central Storage Backup\Runtime` | Only if no suitable Python is found |
+
+Operations has no database, so there is no Operations data to look after. Your records stay with the other apps and in the shared site folder.
+
+Setup does not change your system PATH, replace a Node.js or Python you already have, or install a Windows service. Private copies come from nodejs.org and python.org, and each one is checked against a known SHA-256 value before it is used.
+
+On Linux, nothing is added beyond the folder you extracted.
+
+## Install the whole suite on Windows
+
+1. Stay online, and sign in as the account that will run the apps.
+2. Download [BusinessSuiteSetup.exe](https://github.com/bartytime4life/Business-Central-storage-Backup/releases/latest/download/BusinessSuiteSetup.exe).
+3. The file is not code-signed, so Windows may show a warning. To check your download, compare it with `SHA256SUMS.txt` on the [release page](https://github.com/bartytime4life/Business-Central-storage-Backup/releases/latest). This PowerShell command prints the value for your copy:
+
+   ```powershell
+   Get-FileHash "$HOME\Downloads\BusinessSuiteSetup.exe" -Algorithm SHA256
+   ```
+
+4. Run it. It installs all eight apps, sets up daily backups and turns on automatic updates.
+5. Open **Start > Business Suite > Operations**. You see the sample until you [connect your site](https://github.com/bartytime4life/Operations/wiki/Connect-the-suite).
+
+If setup stops, read the last message, fix that item and run it again. It reuses what is already there and does not overwrite an existing app folder. [What the messages mean](https://github.com/bartytime4life/Operations/wiki/Troubleshooting#setup-on-windows)
+
+## Install Operations alone on Windows
+
+1. [Download the ZIP](https://github.com/bartytime4life/Operations/archive/refs/heads/main.zip).
+2. Right-click it and choose **Properties**. Tick **Unblock** and select **OK**.
+3. Extract it to a **permanent folder on a local disk**, such as `C:\Apps\Operations`. The extracted folder may be named `Operations-main`, which also works. Avoid Downloads, OneDrive, Dropbox and network drives.
+4. Double-click **Launch.cmd**. Keep its window open while you use Operations.
+5. [Connect your site](https://github.com/bartytime4life/Operations/wiki/Connect-the-suite#3-tell-operations). Until then you see the sample.
+
+The first normal start also sets up [Central Storage Backup](https://github.com/bartytime4life/Business-Central-storage-Backup) from an offline copy inside the ZIP. It goes in a folder beside Operations, unless another suite app already installed it. This is why a parent folder of its own, such as `C:\Apps`, is useful. Existing schedules and cloud settings are kept.
+
+If the backup setup reports a problem, Operations keeps running. Fix the item in the message, then double-click **Install.cmd** to finish.
+
+<details>
+<summary><b>Use npm without installing Node.js</b></summary>
+
+The private Node.js includes npm. In the Operations folder, replace `--version` with the npm arguments you need:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Ensure-Node.ps1 npm --version
+```
+
+Running `npm install` in the folder on Windows also sets up the backup, as **Install.cmd** does.
+</details>
+
+## Install Operations on Linux
 
 ```sh
 git clone https://github.com/bartytime4life/Operations.git
 cd Operations
-node --version
-node server.mjs --demo
+node --version    # 24 or newer
+node server.mjs --root /srv/site-data
 ```
 
-Use **Node.js 24 or later**. The server runs without installing npm packages. Open [127.0.0.1:4350](http://127.0.0.1:4350/) and check for **Sample data**. Stop with Ctrl+C in the launching terminal. If another instance is running, add `--port 4352` and use the address it prints.
+Use your own shared folder. Stop it with Ctrl+C.
 
-On Windows without Node, run this from the extracted folder in PowerShell for a demo. The helper may download a verified runtime for this account.
+The page answers only on that computer. To see it from your desk, [bring it over with SSH](https://github.com/bartytime4life/Operations/wiki/Connect-the-suite#open-it-from-another-computer).
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Ensure-Node.ps1 server.mjs --demo --open
+Central Storage Backup is for Windows, so [plan your own backup](#backups) of the shared folder.
+
+<details>
+<summary><b>Start Operations with the computer (systemd)</b></summary>
+
+This example assumes the code is in `/opt/operations`, Node.js is at `/usr/bin/node` and the shared folder is `/srv/site-data`. Run it as the user that runs the other apps, here `business`. That user must be able to read the shared folder and write to its `reconcile` folder.
+
+```ini
+# /etc/systemd/system/operations.service
+[Unit]
+Description=Operations
+After=network.target
+
+[Service]
+User=business
+WorkingDirectory=/opt/operations
+ExecStart=/usr/bin/node server.mjs --watch --root /srv/site-data
+Restart=on-failure
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
 ```
 
-## 2 · Choose the installation you will maintain
+```sh
+sudo systemctl daemon-reload
+sudo systemctl enable --now operations
+```
 
-### Windows suite
+`--watch` [saves a daily summary](https://github.com/bartytime4life/Operations/wiki/Connect-the-suite#save-a-daily-summary) for Sales and Workflow. Leave it out if you do not use them.
+</details>
 
-Use the [Windows release and checksums](https://github.com/bartytime4life/Business-Central-storage-Backup/releases/latest). Compare the installer with the matching SHA-256 entry before running it. In the download folder, use `Get-FileHash .\BusinessSuiteSetup.exe -Algorithm SHA256`. Stop if the values differ.
+## Check your setup
 
-Run **BusinessSuiteSetup.exe** as the Windows account that runs the business apps. Open **Start → Business Suite**. New installs default to `%LOCALAPPDATA%\Programs\Business Suite`. Setup can reuse existing app folders and scheduled tasks. It does not move an existing business to the new computer. Finish first-time accounts, company selection and publishing in [Connect the suite](https://github.com/bartytime4life/Operations/wiki/Connect-the-suite).
+1. The label at the top reads **Local site**, with your business name on the page. **Sample data** means no site is connected yet.
+2. **Checks & feeds** shows **Verified** for each app you use.
+3. On Windows, open **Launch.cmd** in the backup folder, or **Start > Business Suite > Central Storage Backup**. The last backup should be recent and verified.
 
-### Windows source copy
+## Updates
 
-- **Install.cmd** checks Central Storage Backup, registers the project when supported and arranges the backup schedule. It does not start a review. **Launch.cmd** starts Operations and opens the browser.
-- Setup looks for a compatible Node 24+ and Python 3.13+ with Tk and SQLite. Missing supported x64 or ARM64 runtimes may require internet access. Private installs use `%LOCALAPPDATA%\CentralStorage\Node` and `%LOCALAPPDATA%\Business Central Storage Backup\Runtime`. System PATH stays unchanged.
-- The bundled `CentralStorage.zip` is a backup helper, separate from the full suite installer. Setup checks the bundle hash before extraction, reuses compatible installations and leaves conflicting tasks unchanged. The first installation normally registers **Central Storage Backup** for 9 AM.
-- Normal Windows launch requests a backup even when no root was supplied and sample data appears. Explicit `--demo` and report-only runs skip that request. Direct npm installation runs the postinstall helper. For browser tests use `npm ci --ignore-scripts`.
+<p><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bartytime4life/Operations/main/docs/assets/update-cycle-dark.png">
+  <img alt="Updates in five steps. Look for a release at sign-in and every 15 minutes. Verify the publisher and SHA-256 fingerprint. Back up every app and test it. Replace program files only. Restart when the pages are idle. If the backup fails, nothing changes. If you edited a program file, that app waits. If power is lost midway, the old files are put back." src="https://raw.githubusercontent.com/bartytime4life/Operations/main/docs/assets/update-cycle-light.png" width="860">
+</picture></p>
 
-### Linux source copy
+**The whole suite on Windows** updates itself. It looks for a release at sign-in and every 15 minutes, makes a verified backup, then replaces program files only. Operations restarts by itself when no page is in use, and your view and filters come back.
 
-Use a supported Node release and run the commands above from the project directory. Windows runtime helpers, scheduled tasks and automatic suite installation do not run here. Arrange a separate backup for site data. A terminal launch must stay running while the dashboard is in use.
+- **To see the last result,** open `%LOCALAPPDATA%\Programs\Business Suite\Updates\status.txt`.
+- **To pause updates,** disable **Business Suite Updates** in Task Scheduler. Enable it to resume.
+- **An app listed as `deferred`** is waiting for something, such as a program file you changed. [What to do](https://github.com/bartytime4life/Operations/wiki/Troubleshooting#updates)
 
-## 3 · Select the real site
+**Operations alone, from a ZIP:**
 
-Use the **existing** absolute local folder containing `site.json` and `outbox`. Keep it outside the checkout and outside synced folders. A new site needs the [publisher setup steps](https://github.com/bartytime4life/Operations/wiki/Connect-the-suite) first.
+1. Close Operations.
+2. If you use `operations-root.txt`, copy it out of the folder.
+3. Delete the old Operations folder. Unblock and extract the new ZIP to the **same place with the same folder name**, because the backup app expects to find it there. `server.mjs` should sit directly in the folder, as before.
+4. Put `operations-root.txt` back and start **Launch.cmd**.
 
-| Priority | Setting | Lifetime |
-| --- | --- | --- |
-| 1 | `node server.mjs --root "C:\SiteData"` or `node server.mjs --root /srv/site-data` | This invocation |
-| 2 | `OPERATIONS_DATA_ROOT` | Process or Windows account, depending on how it was set |
-| 3 | `operations-root.txt` beside `server.mjs` | This installation only. One absolute path, no quotes, UTF-8 |
-| 4 | No setting | Sample dashboard. A report or watch needs an explicit mode or site |
+There is no data to migrate.
 
-Explicit `--demo` ignores the environment and path file. Combining it with `--root` fails. A blank or broken setting is an error. A path file affects Operations only. Check Central's sources separately. Use `--port` or `OPERATIONS_PORT` to change the default 4350.
+**From Git:** stop Operations, run `git pull --ff-only` and start it again. If Git declines, there are local changes in the folder. Save those first.
 
-**Acceptance check** — restart, verify the business name, open **Checks & feeds**, compare one known record per publisher, then refresh after a real publication. Keep the loopback listener on a trusted computer. The dashboard has no sign-in.
+## Backups
 
-## 4 · Update and recover
+Operations keeps no records, so there is nothing of its own to back up. What matters is the data of the other apps and the shared folder.
 
-- **Git checkout** · Save work, verify a backup, stop the server, inspect `git status`, then use `git pull --ff-only` on a clean tracking branch. Keep local work if Git declines the update. Restart and repeat the acceptance check.
-- **ZIP** · Stage a fresh extraction away from automatic project discovery. Retain the previous folder and ignored path file. Swap only after testing, then recheck Central registration. Avoid two discoverable copies.
-- **Managed Windows suite** · The **Business Suite Updates** task checks while signed in. Look in `%LOCALAPPDATA%\Programs\Business Suite\Updates\status.txt` for conflicts or deferrals. Save work and close suspended tabs if restart waits. Keep recovery copies before opening newer code that could migrate a database.
+**On Windows,** Central Storage Backup makes one tested ZIP of the installed suite apps and their data every day at 9 AM while you are signed in, and again when an app starts. After the first one:
 
-[Windows suite details](https://github.com/bartytime4life/Business-Central-storage-Backup/blob/main/suite/README.md) · [Resolve startup errors](https://github.com/bartytime4life/Operations/wiki/Troubleshooting) · [Backups](https://github.com/bartytime4life/Operations/wiki/Backups-and-drafts)
+1. Open it from the Start menu and look for **Local backup verified**.
+2. [Check that your shared folder is in it](https://github.com/bartytime4life/Operations/wiki/Backups-and-drafts#check-what-is-covered). A folder named only in `operations-root.txt` is not.
+3. Turn on a second place for the archives. They start out on the same disk as your records, and they are not encrypted.
+4. [Practice a restore](https://github.com/bartytime4life/Operations/wiki/Backups-and-drafts#practice-a-restore) once, before you need one.
+
+**On Linux,** [use your own tool](https://github.com/bartytime4life/Operations/wiki/Backups-and-drafts#backups-on-linux).
+
+[Backups and drafts](https://github.com/bartytime4life/Operations/wiki/Backups-and-drafts) has the details.
+
+## Move or remove it
+
+[Move or uninstall](https://github.com/bartytime4life/Operations/wiki/Move-or-uninstall) covers a new PC, a single app and the whole suite. If other suite apps are staying, read it before you delete the Operations folder.
+
+**Next:** [connect your site](https://github.com/bartytime4life/Operations/wiki/Connect-the-suite) or [take the two-minute review](https://github.com/bartytime4life/Operations/wiki/Product-tour#try-it-yourself-a-two-minute-review).
