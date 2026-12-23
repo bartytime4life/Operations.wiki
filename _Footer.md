@@ -1,0 +1,1 @@
+[Operations field guide](https://github.com/bartytime4life/Operations/wiki/Home) · [Troubleshooting](https://github.com/bartytime4life/Operations/wiki/Troubleshooting) · [Verification notes](https://github.com/bartytime4life/Operations/blob/main/docs/verification.md) · [Client brief](https://raw.githubusercontent.com/wiki/bartytime4life/Operations/Operations-brief.pdf)
