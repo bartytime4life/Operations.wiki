@@ -114,7 +114,7 @@ If **Refresh** does not clear it:
 | Why did an item vanish? | The records agree now, or a feed went missing. Check **Checks & feeds** |
 | Why are **Received** and **Posted** different? | Older receipts may not have been shared line by line. [What each figure counts](https://github.com/bartytime4life/Operations/wiki/Review-a-shift#an-order-line) |
 | Why is **Open bill balance** lower than in Ledger? | It covers only the bills Ledger shares, which are those for shared orders |
-| Why is a check **Unavailable**? | No app shares the record it needs. [Which ones](https://github.com/bartytime4life/Operations/wiki/Data-gallery#what-the-23-checks-can-see) |
+| Why is a check **Unavailable**? | It says what it needs when you select it. R12, R13 and R17 need [Ledger's summary](https://github.com/bartytime4life/Operations/wiki/The-23-checks#what-ledger-says-about-its-books): update Ledger, connect it, and leave it open for a minute. R14 has nothing to go on yet |
 | Why is a sale's **Remaining** a dash? | The pack, the shipment or a return does not agree with the sale. The sale's own page says which |
 
 ## Setup on Windows
